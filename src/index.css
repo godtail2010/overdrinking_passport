@@ -1,0 +1,556 @@
+@import "tailwindcss";
+
+/* --- CUSTOM PROPERTIES --- */
+:root {
+  --bg-pure: #030406;
+  --bg-deep: #06090e;
+  --bg-card: rgba(8, 13, 22, 0.7);
+  --bg-glass: rgba(10, 18, 30, 0.45);
+  
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #475569;
+  
+  /* Brand Theme Colors */
+  --passport-green: #0d281a;
+  --passport-green-glow: #10b981;
+  --airport-orange: #ff5500;
+  --airport-orange-glow: #ff7733;
+  --neon-blue: #00f0ff;
+  --neon-blue-glow: rgba(0, 240, 255, 0.45);
+  --wine-red: #5c0f1b;
+  --wine-red-glow: #ef4444;
+  --silver: #e2e8f0;
+  
+  /* Fonts */
+  --font-sans: 'Inter', sans-serif;
+  --font-editorial: 'Outfit', sans-serif;
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-typewriter: 'Courier Prime', monospace;
+
+  background: var(--bg-pure);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* --- SYSTEM RESET --- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-pure);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+}
+
+#root {
+  width: 100%;
+  max-width: 100vw;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  position: relative;
+  display: block;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-pure);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--airport-orange);
+}
+
+/* --- VHS CRT GLITCH OVERLAYS --- */
+.crt-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(
+    rgba(18, 16, 16, 0) 50%, 
+    rgba(0, 0, 0, 0.25) 50%
+  );
+  background-size: 100% 4px;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.15;
+}
+
+.vhs-noise {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9998;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+.crt-flicker {
+  animation: crt-flicker-anim 0.15s infinite;
+}
+
+@keyframes crt-flicker-anim {
+  0% { opacity: 0.995; }
+  50% { opacity: 1; }
+  100% { opacity: 0.998; }
+}
+
+/* Subtle Glitch Text Effect */
+.glitch-text {
+  position: relative;
+  display: inline-block;
+}
+
+.glitch-text::before,
+.glitch-text::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-pure);
+}
+
+.glitch-text::before {
+  left: 2px;
+  text-shadow: -1px 0 var(--neon-blue);
+  clip: rect(44px, 450px, 56px, 0);
+  animation: glitch-anim 5s infinite linear alternate-reverse;
+}
+
+.glitch-text::after {
+  left: -2px;
+  text-shadow: -1px 0 var(--airport-orange);
+  clip: rect(85px, 450px, 140px, 0);
+  animation: glitch-anim2 5s infinite linear alternate-reverse;
+}
+
+@keyframes glitch-anim {
+  0% { clip: rect(15px, 9999px, 66px, 0); }
+  10% { clip: rect(34px, 9999px, 5px, 0); }
+  20% { clip: rect(89px, 9999px, 98px, 0); }
+  30% { clip: rect(21px, 9999px, 42px, 0); }
+  40% { clip: rect(54px, 9999px, 12px, 0); }
+  50% { clip: rect(98px, 9999px, 87px, 0); }
+  60% { clip: rect(10px, 9999px, 54px, 0); }
+  70% { clip: rect(40px, 9999px, 76px, 0); }
+  80% { clip: rect(80px, 9999px, 20px, 0); }
+  90% { clip: rect(65px, 9999px, 90px, 0); }
+  100% { clip: rect(2px, 9999px, 30px, 0); }
+}
+
+@keyframes glitch-anim2 {
+  0% { clip: rect(65px, 9999px, 100px, 0); }
+  10% { clip: rect(10px, 9999px, 85px, 0); }
+  20% { clip: rect(50px, 9999px, 30px, 0); }
+  30% { clip: rect(95px, 9999px, 5px, 0); }
+  40% { clip: rect(5px, 9999px, 40px, 0); }
+  50% { clip: rect(88px, 9999px, 78px, 0); }
+  60% { clip: rect(12px, 9999px, 95px, 0); }
+  70% { clip: rect(45px, 9999px, 23px, 0); }
+  80% { clip: rect(78px, 9999px, 89px, 0); }
+  90% { clip: rect(32px, 9999px, 45px, 0); }
+  100% { clip: rect(90px, 9999px, 12px, 0); }
+}
+
+/* --- TYPOGRAPHY & LAYOUTS --- */
+.font-sans { font-family: var(--font-sans); }
+.font-editorial { font-family: var(--font-editorial); }
+.font-mono { font-family: var(--font-mono); }
+.font-typewriter { font-family: var(--font-typewriter); }
+
+.editorial-title {
+  font-family: var(--font-editorial);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -2px;
+  line-height: 0.9;
+}
+
+.terminal-title {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--airport-orange);
+}
+
+/* Glassmorphism */
+.glass-panel {
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6);
+}
+
+.glass-panel-orange {
+  background: rgba(255, 85, 0, 0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 85, 0, 0.2);
+  box-shadow: 0 0 25px rgba(255, 85, 0, 0.1);
+}
+
+.glass-panel-green {
+  background: rgba(16, 185, 129, 0.04);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  box-shadow: 0 0 25px rgba(16, 185, 129, 0.1);
+}
+
+/* Glow effects */
+.glow-text-orange {
+  text-shadow: 0 0 8px rgba(255, 85, 0, 0.7), 0 0 20px rgba(255, 85, 0, 0.3);
+}
+.glow-text-blue {
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.7), 0 0 20px rgba(0, 240, 255, 0.3);
+}
+.glow-text-green {
+  text-shadow: 0 0 8px rgba(16, 185, 129, 0.7), 0 0 20px rgba(16, 185, 129, 0.3);
+}
+
+/* Button UI */
+.btn-cinema {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 28px;
+  background: transparent;
+  border: 1px solid var(--text-muted);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-cinema::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+  transition: all 0.5s ease;
+}
+
+.btn-cinema:hover::before {
+  left: 100%;
+}
+
+.btn-cinema-orange {
+  border-color: var(--airport-orange);
+  color: var(--airport-orange);
+  box-shadow: 0 0 10px rgba(255, 85, 0, 0.1);
+}
+.btn-cinema-orange:hover {
+  background: var(--airport-orange);
+  color: var(--bg-pure);
+  box-shadow: 0 0 20px rgba(255, 85, 0, 0.4);
+}
+
+.btn-cinema-blue {
+  border-color: var(--neon-blue);
+  color: var(--neon-blue);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.1);
+}
+.btn-cinema-blue:hover {
+  background: var(--neon-blue);
+  color: var(--bg-pure);
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+}
+
+.btn-cinema-green {
+  border-color: var(--passport-green-glow);
+  color: var(--passport-green-glow);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.1);
+}
+.btn-cinema-green:hover {
+  background: var(--passport-green-glow);
+  color: var(--bg-pure);
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+}
+
+/* --- SPLIT-FLAP BOARD STYLING --- */
+.split-flap-board {
+  display: inline-flex;
+  background: #000;
+  padding: 10px;
+  border-radius: 4px;
+  border: 2px solid var(--text-muted);
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.9);
+}
+
+.split-flap-char {
+  position: relative;
+  width: 28px;
+  height: 42px;
+  background: #111;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 2px;
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.split-flap-char::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: #000;
+  z-index: 2;
+}
+
+/* --- PASSPORT CARD GENERATION --- */
+.passport-card {
+  width: 100%;
+  max-width: 440px;
+  height: 280px;
+  border-radius: 12px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  background: radial-gradient(circle at 80% 20%, rgba(16, 185, 129, 0.15) 0%, rgba(8, 13, 22, 0.95) 70%);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), inset 0 0 40px rgba(16, 185, 129, 0.05);
+}
+
+.passport-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    45deg, 
+    transparent 45%, 
+    rgba(255, 255, 255, 0.04) 48%, 
+    rgba(255, 255, 255, 0.08) 50%, 
+    rgba(255, 255, 255, 0.04) 52%, 
+    transparent 55%
+  );
+  transform: rotate(45deg);
+  animation: passport-shine 6s infinite linear;
+}
+
+@keyframes passport-shine {
+  0% { transform: translate(-30%, -30%) rotate(25deg); }
+  100% { transform: translate(30%, 30%) rotate(25deg); }
+}
+
+.passport-holo-seal {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #00f0ff, #ff007f, #ffaa00, #00f0ff);
+  background-size: 400% 400%;
+  animation: holo-rotate 8s infinite linear;
+  opacity: 0.25;
+  mix-blend-mode: screen;
+  border: 1px solid rgba(255,255,255,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  text-align: center;
+  color: #fff;
+  font-weight: bold;
+}
+
+@keyframes holo-rotate {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.passport-stamp {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  border: 3px double var(--wine-red-glow);
+  color: var(--wine-red-glow);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  opacity: 0.75;
+  transform: rotate(-20deg);
+  pointer-events: none;
+  background: radial-gradient(circle, transparent 60%, rgba(239, 68, 68, 0.05) 100%);
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.1);
+}
+
+.passport-stamp::before {
+  content: 'IMMIGRATION';
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+.passport-stamp::after {
+  content: 'APPROVED';
+  font-size: 12px;
+  font-weight: 900;
+  margin-top: 2px;
+  letter-spacing: 1px;
+  border-top: 1px solid var(--wine-red-glow);
+}
+
+/* --- EPISODES MODAL & AUDIO CASSETTE DECK --- */
+.episode-card {
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.episode-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  border-color: var(--airport-orange);
+  box-shadow: 0 12px 30px rgba(255, 85, 0, 0.15);
+}
+
+.audio-console {
+  border-top: 1px solid rgba(255,255,255,0.05);
+  background: rgba(4, 6, 10, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* --- GENERAL SECTIONS --- */
+.section-heading-number {
+  font-family: var(--font-mono);
+  color: var(--airport-orange);
+  font-size: 16px;
+  letter-spacing: 2px;
+}
+
+.section-story-card {
+  border-left: 2px solid var(--text-muted);
+  padding-left: 24px;
+  transition: all 0.4s ease;
+}
+
+.section-story-card:hover {
+  border-left-color: var(--airport-orange);
+}
+
+.terminal-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 2px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.terminal-badge-orange {
+  background: rgba(255, 85, 0, 0.1);
+  color: var(--airport-orange);
+  border: 1px solid rgba(255, 85, 0, 0.3);
+}
+
+.terminal-badge-green {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--passport-green-glow);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.terminal-badge-blue {
+  background: rgba(0, 240, 255, 0.1);
+  color: var(--neon-blue);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+}
+
+.terminal-badge-muted {
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Polaroid Disposable Style Photo */
+.polaroid-frame {
+  background: #fdfdfd;
+  padding: 12px 12px 24px 12px;
+  border-radius: 2px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  color: #111;
+  font-family: var(--font-typewriter);
+}
+
+.polaroid-frame img {
+  filter: contrast(1.1) brightness(0.95) saturate(1.05);
+}
+
+.polaroid-caption {
+  font-size: 12px;
+  text-align: center;
+  color: rgba(0, 0, 0, 0.7);
+  margin-top: 10px;
+}
+
+.polaroid-timestamp {
+  font-family: var(--font-mono);
+  color: #ff6b00;
+  font-size: 11px;
+  text-align: right;
+  margin-top: 4px;
+}
+
+/* Custom Grid system */
+.custom-grid-editorial {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 24px;
+}
+
+@media (max-width: 768px) {
+  .custom-grid-editorial {
+    display: flex;
+    flex-direction: column;
+  }
+}
