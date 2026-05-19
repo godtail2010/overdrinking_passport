@@ -442,6 +442,38 @@ body {
   border-top: 1px solid var(--wine-red-glow);
 }
 
+@media (max-width: 480px) {
+  .passport-card {
+    height: auto !important;
+    padding: 16px !important;
+    min-height: 380px;
+  }
+  .passport-card > .flex {
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 16px !important;
+  }
+  .passport-card .w-\[110px\] {
+    width: 90px !important;
+    height: 115px !important;
+  }
+  .passport-holo-seal {
+    bottom: 12px !important;
+    right: 12px !important;
+    width: 50px !important;
+    height: 50px !important;
+    font-size: 6px !important;
+  }
+  .passport-stamp {
+    width: 80px !important;
+    height: 80px !important;
+    font-size: 8px !important;
+    bottom: 4px !important;
+    left: 4px !important;
+  }
+}
+
+
 /* --- EPISODES MODAL & AUDIO CASSETTE DECK --- */
 .episode-card {
   transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);

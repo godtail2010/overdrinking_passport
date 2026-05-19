@@ -1,9 +1,49 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { 
-  Volume2, VolumeX, Eye, EyeOff, Radio, Plus, 
-  MapPin, CheckCircle, Ticket, Compass, ArrowRight, 
-  User, Database, Download, ExternalLink, Calendar, Menu, X
+  Volume2, VolumeX, Eye, EyeOff, Radio,
+  CheckCircle, Ticket, Compass, ArrowRight, 
+  User, Database, Download, Menu, X
 } from 'lucide-react';
+
+/* --- ANIMATION VARIANTS --- */
+const fadeUp = {
+  hidden: { opacity: 0, y: 40 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } }
+};
+const fadeIn = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.9 } }
+};
+const stagger = {
+  visible: { transition: { staggerChildren: 0.12 } }
+};
+const slideLeft = {
+  hidden: { opacity: 0, x: -50 },
+  visible: { opacity: 1, x: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } }
+};
+const slideRight = {
+  hidden: { opacity: 0, x: 50 },
+  visible: { opacity: 1, x: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } }
+};
+
+/* --- SCROLL-TRIGGERED SECTION WRAPPER --- */
+function ScrollReveal({ children, variants = fadeUp, className = '', delay = 0 }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: '-80px' });
+  return (
+    <motion.div
+      ref={ref}
+      variants={variants}
+      initial="hidden"
+      animate={inView ? 'visible' : 'hidden'}
+      transition={{ delay }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
 
 /* --- WEB AUDIO GENERATIVE SYNTHESIZER --- */
 class TravelSoundscape {
@@ -176,10 +216,13 @@ class TravelSoundscape {
 export default function App() {
   const [bootStep, setBootStep] = useState(0);
   const [bootLogs, setBootLogs] = useState([]);
+  const [bootFinished, setBootFinished] = useState(false);
   const [vhsActive, setVhsActive] = useState(true);
   const [audioActive, setAudioActive] = useState(false);
   const [activeSection, setActiveSection] = useState('01');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // Hero background cinematic image slideshow
+  const [heroImageIdx, setHeroImageIdx] = useState(0);
   
   // Custom Passport Generator State
   const [passportForm, setPassportForm] = useState({
@@ -203,6 +246,23 @@ export default function App() {
 
   // Soundscape instance ref
   const soundscapeRef = useRef(null);
+
+  // Hero images for cinematic crossfade loop
+  const heroImages = [
+    '/images/hero_bg.png',
+    '/images/airport_reflection.png',
+    '/images/train_interior.png',
+    '/images/bar_night.png',
+    '/images/conveni_store.png',
+  ];
+
+  // Auto-advance hero background every 5s
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setHeroImageIdx(i => (i + 1) % heroImages.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, []);
 
   // Visual avatars mock lists
   const avatars = [
@@ -234,6 +294,9 @@ export default function App() {
 
   // Handle generative synthesis toggle
   const toggleSoundscape = () => {
+    if (!bootFinished) {
+      setBootFinished(true);
+    }
     if (!audioActive) {
       // Initialize synth
       soundscapeRef.current = new TravelSoundscape();
@@ -440,42 +503,48 @@ export default function App() {
       )}
 
       {/* --- BOOTING LOADING TERMINAL SCREEN --- */}
-      {bootStep < 6 && (
-        <div className="fixed inset-0 bg-[#030406] z-[99999] flex flex-col items-center justify-center p-6 font-mono text-xs crt-flicker">
-          <div className="max-w-md w-full glass-panel-orange p-6 border border-[#ff5500]/40 shadow-[0_0_30px_rgba(255,85,0,0.15)]">
-            <div className="flex items-center justify-between border-b border-[#ff5500]/20 pb-3 mb-4">
-              <span className="text-[#ff5500] font-bold tracking-widest text-sm flex items-center gap-2">
-                <Database className="w-4 h-4 animate-pulse" />
-                OVERDRINKING PASSPORT // OS v1.0
-              </span>
-              <span className="text-gray-500">HND-SYSTEMS</span>
-            </div>
-            <div className="space-y-2 text-[#f8fafc] mb-6 min-h-[140px] leading-relaxed">
-              {bootLogs.map((log, i) => (
-                <div key={i} className="flex gap-2">
-                  <span className="text-[#ff5500]">&gt;</span>
-                  <span>{log}</span>
-                </div>
-              ))}
-              {bootStep < 6 && (
-                <div className="flex gap-2">
-                  <span className="text-[#ff5500]">&gt;</span>
-                  <span className="inline-block w-2 h-4 bg-white animate-pulse" />
-                </div>
+      <AnimatePresence>
+        {!bootFinished && (
+          <motion.div 
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0, scale: 1.05, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } }}
+            className="fixed inset-0 bg-[#030406] z-[99999] flex flex-col items-center justify-center p-6 font-mono text-xs crt-flicker"
+          >
+            <div className="max-w-md w-full glass-panel-orange p-6 border border-[#ff5500]/40 shadow-[0_0_30px_rgba(255,85,0,0.15)]">
+              <div className="flex items-center justify-between border-b border-[#ff5500]/20 pb-3 mb-4">
+                <span className="text-[#ff5500] font-bold tracking-widest text-sm flex items-center gap-2">
+                  <Database className="w-4 h-4 animate-pulse" />
+                  OVERDRINKING PASSPORT // OS v1.0
+                </span>
+                <span className="text-gray-500">HND-SYSTEMS</span>
+              </div>
+              <div className="space-y-2 text-[#f8fafc] mb-6 min-h-[140px] leading-relaxed">
+                {bootLogs.map((log, i) => (
+                  <div key={i} className="flex gap-2">
+                    <span className="text-[#ff5500]">&gt;</span>
+                    <span>{log}</span>
+                  </div>
+                ))}
+                {bootStep < 6 && (
+                  <div className="flex gap-2">
+                    <span className="text-[#ff5500]">&gt;</span>
+                    <span className="inline-block w-2 h-4 bg-white animate-pulse" />
+                  </div>
+                )}
+              </div>
+
+              {bootStep === 6 && (
+                <button 
+                  onClick={toggleSoundscape}
+                  className="w-full btn-cinema btn-cinema-orange text-center justify-center py-4 text-xs font-mono font-bold tracking-widest bg-transparent border border-[#ff5500] hover:bg-[#ff5500] hover:text-[#030406] transition-all duration-300 animate-pulse"
+                >
+                  COMMENCE TRAVEL SOUNDSCAPE (サウンドスケープ起動)
+                </button>
               )}
             </div>
-
-            {bootStep === 6 && (
-              <button 
-                onClick={toggleSoundscape}
-                className="w-full btn-cinema btn-cinema-orange text-center justify-center py-4 text-xs font-mono font-bold tracking-widest bg-transparent border border-[#ff5500] hover:bg-[#ff5500] hover:text-[#030406] transition-all duration-300"
-              >
-                COMMENCE TRAVEL SOUNDSCAPE (サウンドスケープ起動)
-              </button>
-            )}
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* --- MAIN PAGE WRAPPER --- */}
       <div className={`w-full min-h-screen flex flex-col selection:bg-[#ff5500] selection:text-[#030406] ${vhsActive ? 'crt-flicker' : ''}`}>
@@ -572,29 +641,68 @@ export default function App() {
         {/* --- HERO / SECTION 01 ARRIVAL --- */}
         <section 
           id="arrival" 
-          className="relative min-h-screen flex flex-col justify-between pt-36 pb-20 px-6 md:px-12 bg-cover bg-center"
-          style={{ backgroundImage: `linear-gradient(rgba(3, 4, 6, 0.45), #030406), url('/images/hero_bg.png')` }}
+          className="relative min-h-screen flex flex-col justify-between pt-36 pb-20 px-6 md:px-12 overflow-hidden"
         >
-          {/* Overlay Grid lines */}
-          <div className="absolute inset-0 bg-transparent bg-[radial-gradient(rgba(255,255,255,0.015)_1px,transparent_1px)] [background-size:16px_16px] pointer-events:none" />
+          {/* Cinematic crossfade background slideshow */}
+          <div className="absolute inset-0 z-0">
+            <AnimatePresence mode="sync">
+              <motion.div
+                key={heroImageIdx}
+                initial={{ opacity: 0, scale: 1.08 }}
+                animate={{ opacity: 1, scale: 1.0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 2.0, ease: 'easeInOut' }}
+                className="absolute inset-0 bg-cover bg-center"
+                style={{
+                  backgroundImage: `url('${heroImages[heroImageIdx]}')`,
+                  filter: 'brightness(0.45) saturate(0.85)'
+                }}
+              />
+            </AnimatePresence>
+            {/* Gradient overlay */}
+            <div className="absolute inset-0 bg-gradient-to-b from-[#030406]/20 via-transparent to-[#030406]" />
+            {/* Subtle scanline grid */}
+            <div className="absolute inset-0 bg-transparent bg-[radial-gradient(rgba(255,255,255,0.012)_1px,transparent_1px)] [background-size:16px_16px]" />
+          </div>
 
           {/* Fictional flight index watermark */}
-          <div className="absolute top-28 right-6 md:right-12 text-right font-mono text-xs text-white/20 select-none">
+          <div className="absolute top-28 right-6 md:right-12 text-right font-mono text-xs text-white/15 select-none z-10">
             <div>TERMINAL // OVERDRINKING // DEPARTURE</div>
             <div>STATUS: FLIGHT BOARDING // ALL GATES CLEAR</div>
           </div>
 
-          <div className="my-auto max-w-5xl">
-            <span className="font-mono text-sm tracking-widest text-[#ff5500] font-bold block mb-4 glow-text-orange">
-              // SECTION 01: THE ARIVAL TERMINAL
-            </span>
+          {/* Hero image dot indicators */}
+          <div className="absolute bottom-24 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+            {heroImages.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => setHeroImageIdx(i)}
+                className={`w-6 h-0.5 transition-all duration-500 ${i === heroImageIdx ? 'bg-[#ff5500]' : 'bg-white/20'}`}
+              />
+            ))}
+          </div>
+
+          <motion.div
+            className="my-auto max-w-5xl relative z-10"
+            initial={{ opacity: 0, y: 60 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+          >
+            <motion.span
+              className="font-mono text-sm tracking-widest text-[#ff5500] font-bold block mb-4 glow-text-orange"
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8, delay: 0.5 }}
+            >
+              // SECTION 01: THE ARRIVAL TERMINAL
+            </motion.span>
             <h1 className="editorial-title text-5xl sm:text-7xl md:text-9xl text-white font-black leading-none mb-6">
               WELCOME TO<br/>
               OVERDRINKING<br/>
               PASSPORT
             </h1>
-            <p className="font-sans text-lg md:text-2xl text-slate-300 max-w-2xl font-light mb-8 leading-relaxed">
-              深夜の国、眠らない駅、午前2時のコンビニ。<br/>
+            <p className="font-sans text-base sm:text-lg md:text-2xl text-slate-300 max-w-2xl font-light mb-8 leading-relaxed">
+              深夜の国、眠らない駅、午前2時のコンビニ。<br className="hidden sm:block"/>
               これはお酒を祝うものではない。夜を愛し、孤独と音楽、そして共有された記憶を持つ人々のための「仮想パスポート」。
             </p>
 
@@ -614,13 +722,14 @@ export default function App() {
                 ISSUE YOUR PASSPORT
               </a>
             </div>
-          </div>
+          </motion.div>
 
           {/* Section footer scrolling hints */}
-          <div className="flex items-center justify-between border-t border-white/10 pt-6 font-mono text-[10px] text-[#94a3b8] tracking-widest uppercase">
+          <div className="flex items-center justify-between border-t border-white/10 pt-6 font-mono text-[10px] text-[#94a3b8] tracking-widest uppercase relative z-10">
             <div className="flex items-center gap-2">
               <Compass className="w-3.5 h-3.5 text-[#00f0ff] animate-spin" />
-              <span>COORDINATES: TOKYO 35.6762° N, 139.6503° E</span>
+              <span className="hidden sm:inline">COORDINATES: TOKYO 35.6762° N, 139.6503° E</span>
+              <span className="sm:hidden">TOKYO 35°N</span>
             </div>
             <div>SCROLL TO DESCEND &gt;&gt;</div>
           </div>
@@ -632,11 +741,11 @@ export default function App() {
           <div className="absolute inset-0 bg-transparent bg-[radial-gradient(rgba(255,93,0,0.01)_1px,transparent_1px)] [background-size:24px_24px] pointer-events:none" />
           
           <div className="max-w-7xl mx-auto">
-            <div className="mb-16">
+            <ScrollReveal className="mb-16">
               <span className="section-heading-number block mb-2">// 02 IMMIGRATION PORTAL</span>
               <h2 className="editorial-title text-4xl md:text-6xl text-white">ISSUE YOUR DIGITAL PASSPORT</h2>
               <p className="font-mono text-xs text-gray-500 mt-2">夜の国へ旅立つための「身分証明書」をオンライン発行します。</p>
-            </div>
+            </ScrollReveal>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
               
@@ -863,7 +972,7 @@ export default function App() {
           <div className="max-w-6xl mx-auto space-y-24">
             
             {/* SECTION 03 CITY NIGHTS */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <ScrollReveal className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
               <div className="section-story-card">
                 <span className="section-heading-number block mb-2">03 // CITY NIGHTS</span>
                 <h3 className="editorial-title text-3xl sm:text-5xl text-white mb-6">THE NEON SOUL</h3>
@@ -879,10 +988,10 @@ export default function App() {
               <div className="rounded-lg overflow-hidden border border-white/10 aspect-video shadow-[0_15px_40px_rgba(0,0,0,0.6)]">
                 <img src="/images/hero_bg.png" className="w-full h-full object-cover grayscale-[20%] contrast-110" alt="City Nights" />
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* SECTION 04 LAST TRAIN */}
-            <div id="last-train" className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center pt-16">
+            <ScrollReveal id="last-train" className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center pt-16">
               <div className="rounded-lg overflow-hidden border border-white/10 aspect-video shadow-[0_15px_40px_rgba(0,0,0,0.6)] md:order-2">
                 <img src="/images/train_interior.png" className="w-full h-full object-cover grayscale-[20%] contrast-110" alt="Last Train" />
               </div>
@@ -898,10 +1007,10 @@ export default function App() {
                   <span className="terminal-badge terminal-badge-muted">12:47 AM</span>
                 </div>
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* SECTION 05 AFTERPARTY */}
-            <div id="afterparty" className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center pt-16">
+            <ScrollReveal id="afterparty" className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center pt-16">
               <div className="section-story-card">
                 <span className="section-heading-number block mb-2">05 // AFTERPARTY</span>
                 <h3 className="editorial-title text-3xl sm:text-5xl text-white mb-6">THE QUIET SHELTER</h3>
@@ -917,10 +1026,10 @@ export default function App() {
               <div className="rounded-lg overflow-hidden border border-white/10 aspect-video shadow-[0_15px_40px_rgba(0,0,0,0.6)]">
                 <img src="/images/bar_night.png" className="w-full h-full object-cover grayscale-[20%] contrast-110" alt="Afterparty" />
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* SECTION 06 HANGOVER MEMORIES */}
-            <div id="hangover" className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center pt-16">
+            <ScrollReveal id="hangover" className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center pt-16">
               <div className="rounded-lg overflow-hidden border border-white/10 aspect-video shadow-[0_15px_40px_rgba(0,0,0,0.6)] md:order-2">
                 <img src="/images/conveni_store.png" className="w-full h-full object-cover grayscale-[20%] contrast-110" alt="Hangover Memories" />
               </div>
@@ -936,10 +1045,10 @@ export default function App() {
                   <span className="terminal-badge terminal-badge-muted">4:30 AM</span>
                 </div>
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* SECTION 07 DEPARTURE */}
-            <div id="departure" className="pt-24 pb-12 text-center max-w-2xl mx-auto border-t border-white/5">
+            <ScrollReveal id="departure" className="pt-24 pb-12 text-center max-w-2xl mx-auto border-t border-white/5">
               <span className="section-heading-number block mb-2">// 07 DEPARTURE GATE</span>
               <h3 className="editorial-title text-4xl md:text-6xl text-white mb-6">READY TO DEPART?</h3>
               <p className="font-sans text-sm text-gray-400 mb-8 font-light">
@@ -954,7 +1063,7 @@ export default function App() {
                 ENTER DEPARTURE GATE (ショップへ進む)
                 <ArrowRight className="w-3.5 h-3.5" />
               </a>
-            </div>
+            </ScrollReveal>
 
           </div>
         </section>
@@ -963,17 +1072,24 @@ export default function App() {
         {/* --- EPISODES SECTION: ANIME NARRATIVES VISUAL NOVEL --- */}
         <section id="episodes" className="py-24 px-6 md:px-12 bg-[#06090e] border-t border-white/5 relative">
           <div className="max-w-7xl mx-auto">
-            <div className="mb-16">
+            <ScrollReveal className="mb-16">
               <span className="section-heading-number block mb-2">// INTERACTIVE DATABASE STORIES</span>
               <h2 className="editorial-title text-4xl md:text-6xl text-white">EPISODES</h2>
               <p className="font-mono text-xs text-gray-500 mt-2">夜の国に生きる旅人たちの、4つの短いアニメーション・ストーリー。</p>
-            </div>
+            </ScrollReveal>
 
-            {/* Episodes List grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {/* Episodes List grid — stagger reveal */}
+            <motion.div
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+              variants={stagger}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: '-60px' }}
+            >
               {episodes.map((ep, idx) => (
-                <div 
+                <motion.div
                   key={idx}
+                  variants={fadeUp}
                   onClick={() => { setActiveEpisode(ep); setEpProgress(0); playClickSound(); }}
                   className="episode-card cursor-pointer group bg-[#080d16] rounded-lg overflow-hidden border border-white/5 shadow-lg flex flex-col justify-between"
                 >
@@ -996,9 +1112,9 @@ export default function App() {
                       LAUCH EPISODE (ストーリー再生) &gt;
                     </span>
                   </div>
-                </div>
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
           </div>
         </section>
 
@@ -1087,17 +1203,24 @@ export default function App() {
         {/* --- COLLECTION SECTION: BOARDING PASS PRODUCTS --- */}
         <section id="collection" className="py-24 px-6 md:px-12 bg-[#030406] border-t border-white/5 relative">
           <div className="max-w-7xl mx-auto">
-            <div className="mb-16">
+            <ScrollReveal className="mb-16">
               <span className="section-heading-number block mb-2">// HIGH-END APPAREL COLLECTION</span>
               <h2 className="editorial-title text-4xl md:text-6xl text-white">BOARDING CARD WEAR</h2>
               <p className="font-mono text-xs text-gray-500 mt-2">搭乗券や税関申告カードに見立てた、実験的なアパレル・コレクション。</p>
-            </div>
+            </ScrollReveal>
 
-            {/* Collection Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {/* Collection Grid — stagger */}
+            <motion.div
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+              variants={stagger}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: '-60px' }}
+            >
               {collection.map((item, idx) => (
-                <div 
+                <motion.div
                   key={idx}
+                  variants={fadeUp}
                   onClick={() => { setSelectedProduct(item); playClickSound(); }}
                   className="glass-panel p-5 rounded-lg border border-white/5 hover:border-[#ff5500]/50 transition-all duration-300 cursor-pointer flex flex-col justify-between group shadow-md"
                 >
@@ -1121,9 +1244,9 @@ export default function App() {
                       <span className="text-gray-500 text-[9px] uppercase tracking-wider">{item.weight.split(' ')[0]} G</span>
                     </div>
                   </div>
-                </div>
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
           </div>
         </section>
 
@@ -1195,14 +1318,20 @@ export default function App() {
         {/* --- EDITORIAL JOURNAL SECTION --- */}
         <section id="journal" className="py-24 px-6 md:px-12 bg-[#06090e] border-t border-white/5 relative">
           <div className="max-w-7xl mx-auto">
-            <div className="mb-16">
+            <ScrollReveal className="mb-16">
               <span className="section-heading-number block mb-2">// INTELLECTUAL NOSTALGIA</span>
               <h2 className="editorial-title text-4xl md:text-6xl text-white">JOURNAL ARTICLES</h2>
               <p className="font-mono text-xs text-gray-500 mt-2">深夜文化、音楽、そして寂しさの美学を解き明かすエディトリアル・ログ。</p>
-            </div>
+            </ScrollReveal>
 
-            {/* Articles vertical lists */}
-            <div className="space-y-12">
+            {/* Articles vertical lists — stagger */}
+            <motion.div
+              className="space-y-12"
+              variants={stagger}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: '-60px' }}
+            >
               {[
                 {
                   date: '2026.05.18',
@@ -1223,8 +1352,9 @@ export default function App() {
                   desc: 'カウボーイビバップ、エヴァンゲリオン。90年代の日本の深夜アニメが描いた、冷たい光と空っぽのシート。なぜ私たちはそこに極限のノスタルジーと安らぎを感じるのか。'
                 }
               ].map((art, idx) => (
-                <article 
+                <motion.article 
                   key={idx}
+                  variants={fadeUp}
                   className="custom-grid-editorial border-t border-white/10 pt-8 hover:border-[#ff5500]/50 transition-colors duration-300 group"
                 >
                   <div className="col-span-12 md:col-span-3 font-mono text-[#ff5500] text-sm font-bold flex flex-row md:flex-col justify-between md:justify-start gap-2">
@@ -1254,9 +1384,9 @@ export default function App() {
                       </a>
                     </div>
                   </div>
-                </article>
+                </motion.article>
               ))}
-            </div>
+            </motion.div>
           </div>
         </section>
 
@@ -1264,14 +1394,20 @@ export default function App() {
         {/* --- DISPOSABLE GALLERY SECTION --- */}
         <section id="gallery" className="py-24 px-6 md:px-12 bg-[#030406] border-t border-white/5 relative">
           <div className="max-w-7xl mx-auto">
-            <div className="mb-16">
+            <ScrollReveal className="mb-16">
               <span className="section-heading-number block mb-2">// Candid nightlife flash photographs</span>
               <h2 className="editorial-title text-4xl md:text-6xl text-white">THE GALLERY</h2>
               <p className="font-mono text-xs text-gray-500 mt-2">写ルンです / フラッシュ撮影による、生々しく叙情的な夜の断片。</p>
-            </div>
+            </ScrollReveal>
 
-            {/* Polaroid Gallery items */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
+            {/* Polaroid Gallery items — stagger */}
+            <motion.div
+              className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8"
+              variants={stagger}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: '-60px' }}
+            >
               {[
                 {
                   title: 'TAXI RIDE HOME AT 3AM',
@@ -1289,15 +1425,15 @@ export default function App() {
                   timestamp: '98 10 24 01:15'
                 }
               ].map((photo, idx) => (
-                <div key={idx} className="polaroid-frame hover:rotate-1 hover:scale-[1.01] transition-all duration-300">
+                <motion.div key={idx} variants={fadeUp} className="polaroid-frame hover:rotate-1 hover:scale-[1.01] transition-all duration-300">
                   <div className="aspect-square bg-gray-200 overflow-hidden relative border border-black/5 mb-3">
                     <img src={photo.img} className="w-full h-full object-cover grayscale-[30%] contrast-110" alt={photo.title} />
                   </div>
                   <div className="polaroid-caption font-bold tracking-wider">{photo.title}</div>
                   <div className="polaroid-timestamp">{photo.timestamp}</div>
-                </div>
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
           </div>
         </section>
 
